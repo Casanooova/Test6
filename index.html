@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+/>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Pocket Drive</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: black;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* START SCREEN */
+#startScreen {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  color: white;
+  background: black;
+  padding:
+    calc(env(safe-area-inset-top) + 20px)
+    calc(env(safe-area-inset-right) + 20px)
+    calc(env(safe-area-inset-bottom) + 20px)
+    calc(env(safe-area-inset-left) + 20px);
+}
+
+.startTitle {
+  font-size: 44px;
+  font-weight: 900;
+}
+
+.startSub {
+  margin-top: 12px;
+  font-size: 20px;
+  opacity: 0.78;
+}
+
+.startBtn {
+  margin-top: 24px;
+  padding: 16px 30px;
+  border-radius: 14px;
+  border: none;
+  background: #1ec75a;
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* MENU SCREEN */
+#menuScreen {
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  background: black;
+}
+
+.menuBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  z-index: 0;
+}
+
+.menuOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,0.05), rgba(0,0,0,0.05)),
+    linear-gradient(to top, rgba(0,0,0,0.48), rgba(0,0,0,0.10) 28%, rgba(0,0,0,0.00) 58%);
+}
+
+.topHud {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 14px);
+  right: calc(env(safe-area-inset-right) + 14px);
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+}
+
+.coinBadge {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(0,0,0,0.45);
+  color: #ffd54a;
+  font-weight: 900;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+}
+
+.menuBar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  width: max-content;
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+}
+
+.menuBtn {
+  width: 126px;
+  padding: 13px 8px;
+  font-size: 12px;
+  border-radius: 18px;
+  border: none;
+  color: white;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+}
+
+.seasons { background: linear-gradient(45deg, #ff7b00, #ffae00); }
+.team { background: linear-gradient(45deg, #b300ff, #ff00c8); }
+.auction { background: linear-gradient(45deg, #00a2ff, #39d4ff); }
+.packs { background: linear-gradient(45deg, #00c853, #69f0ae); }
+.settings { background: linear-gradient(45deg, #ff9100, #ffd740); }
+
+/* COMMON APP SCREEN */
+.appScreen {
+  background:
+    radial-gradient(circle at top, rgba(22,110,45,0.18), transparent 30%),
+    linear-gradient(to bottom, #07111f, #10223a);
+  color: white;
+  flex-direction: column;
+  padding:
+    calc(env(safe-area-inset-top) + 12px)
+    calc(env(safe-area-inset-right) + 12px)
+    calc(env(safe-area-inset-bottom) + 12px)
+    calc(env(safe-area-inset-left) + 12px);
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex: 0 0 auto;
+}
+
+.screenTitle {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.backBtn,
+.teamBackBtn,
+.detailBackBtn {
+  border: none;
+  background: rgba(255,255,255,0.08);
+  color: white;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+.bodyFill {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+
+/* TEAM SCREEN */
+.teamHeaderWrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.teamOvrBadge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: linear-gradient(45deg, #ffae00, #ff7b00);
+  color: white;
+  box-shadow: 0 10px 22px rgba(255,123,0,0.22);
+}
+
+.teamOvrBadge span {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.teamOvrBadge small {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.teamBody {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+
+#lineupView {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.fieldCard {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 24px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  overflow: hidden;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.fieldHeader {
+  font-size: 14px;
+  font-weight: 800;
+  opacity: 0.92;
+  margin-bottom: 10px;
+  letter-spacing: 0.5px;
+  flex: 0 0 auto;
+}
+
+.fieldArea {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06), transparent 35%),
+    linear-gradient(to bottom, #259b35 0%, #1f8f31 25%, #1a822c 50%, #187428 75%, #156724 100%);
+}
+
+.fieldArea::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0) 0px,
+      rgba(255,255,255,0) 14.1%,
+      rgba(255,255,255,0.17) 14.6%,
+      rgba(255,255,255,0) 15.1%
+    );
+  pointer-events: none;
+}
+
+.fieldArea::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(0,0,0,0.12), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 82%, rgba(0,0,0,0.12)),
+    linear-gradient(to bottom, rgba(255,255,255,0.03), rgba(0,0,0,0.08));
+  pointer-events: none;
+}
+
+.hashMarks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hashRow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+
+.hashRow .leftHashes,
+.hashRow .rightHashes {
+  position: absolute;
+  top: -1px;
+  width: 16%;
+  height: 4px;
+  background:
+    repeating-linear-gradient(
+      to right,
+      rgba(255,255,255,0.65) 0px,
+      rgba(255,255,255,0.65) 8px,
+      rgba(255,255,255,0) 8px,
+      rgba(255,255,255,0) 18px
+    );
+}
+
+.hashRow .leftHashes { left: 33%; }
+.hashRow .rightHashes { right: 33%; }
+
+.playerSpot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 132px;
+  min-height: 78px;
+  border: none;
+  border-radius: 20px;
+  color: white;
+  background: rgba(6,16,33,0.70);
+  backdrop-filter: blur(5px);
+  border: 2px solid rgba(255,255,255,0.09);
+  box-shadow: 0 10px 22px rgba(0,0,0,0.24);
+  padding: 8px 8px 9px;
+  text-align: center;
+}
+
+.posLabel {
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  opacity: 0.78;
+  margin-bottom: 4px;
+}
+
+.playerName {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.playerOverall {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  background: rgba(255,255,255,0.10);
+}
+
+.spot-ol  { left: 50%; top: 30%; width: 150px; }
+.spot-wr1 { left: 24%; top: 30%; }
+.spot-wr2 { left: 76%; top: 30%; }
+.spot-qb  { left: 50%; top: 56%; }
+.spot-rb  { left: 66%; top: 67%; }
+
+#detailView {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+#detailView.active {
+  display: block;
+}
+
+.detailCard {
+  height: 100%;
+  border-radius: 24px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  overflow: auto;
+  padding: 18px;
+}
+
+.detailTopBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.detailTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.detailIdentity h2 {
+  font-size: 28px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.detailIdentity .meta {
+  font-size: 14px;
+  opacity: 0.78;
+  font-weight: 700;
+}
+
+.ovrBadge {
+  min-width: 78px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: linear-gradient(45deg, #ffae00, #ff7b00);
+  color: white;
+  text-align: center;
+  box-shadow: 0 10px 22px rgba(255,123,0,0.22);
+}
+
+.ovrBadge .num {
+  display: block;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.ovrBadge .label {
+  display: block;
+  font-size: 11px;
+  font-weight: 900;
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+.archetype {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.statsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.statRow {
+  display: grid;
+  grid-template-columns: 92px 1fr 40px;
+  gap: 10px;
+  align-items: center;
+}
+
+.statName {
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+
+.statBar {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  overflow: hidden;
+}
+
+.statFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00d4ff, #7dff8a);
+}
+
+.statValue {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.swapBtn {
+  border: none;
+  background: linear-gradient(45deg, #b300ff, #ff00c8);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+
+.quicksellBtn {
+  border: none;
+  background: linear-gradient(45deg, #ff4d4d, #ff8a65);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+
+.quicksellBtn:disabled {
+  opacity: 0.45;
+}
+
+#swapPanel {
+  display: none;
+  margin-bottom: 16px;
+}
+
+.swapOption {
+  border: none;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.08);
+  color: white;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.swapOptionName {
+  font-size: 15px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+.swapOptionMeta {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+/* BENCH */
+.benchWrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.benchScroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+.benchGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.benchCard {
+  border-radius: 22px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 16px;
+}
+
+.benchCardName {
+  font-size: 22px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.benchCardMeta {
+  font-size: 14px;
+  opacity: 0.78;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.benchOvrRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.benchOvrBadge {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: linear-gradient(45deg, #ffae00, #ff7b00);
+  color: white;
+  font-weight: 900;
+}
+
+.benchValue {
+  color: #ffd54a;
+  font-weight: 900;
+  font-size: 16px;
+}
+
+.benchStats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.benchActionRow {
+  display: flex;
+  gap: 10px;
+}
+
+.benchSellBtn {
+  border: none;
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: white;
+  font-weight: 900;
+  background: linear-gradient(45deg, #ff4d4d, #ff8a65);
+}
+
+.benchSellBtn:disabled {
+  opacity: 0.45;
+}
+
+.benchEmpty {
+  opacity: 0.7;
+  font-weight: 800;
+  text-align: center;
+  padding: 30px 0;
+}
+
+/* PACKS */
+#packsScreen .bodyFill {
+  flex-direction: column;
+  gap: 14px;
+}
+
+.packScroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+
+.packScroller::-webkit-scrollbar {
+  height: 8px;
+}
+
+.packScroller::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.18);
+  border-radius: 999px;
+}
+
+.packGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 280px);
+  gap: 14px;
+}
+
+.packCard {
+  border-radius: 22px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 18px;
+}
+
+.packName {
+  font-size: 22px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.packPrice {
+  color: #ffd54a;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.packOdds {
+  font-size: 13px;
+  opacity: 0.82;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.packActionRow {
+  display: flex;
+  gap: 10px;
+}
+
+.packOpenBtn {
+  border: none;
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: white;
+  font-weight: 900;
+  background: linear-gradient(45deg, #00c853, #69f0ae);
+}
+
+.infoBtn {
+  border: none;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: white;
+  font-weight: 900;
+  background: linear-gradient(45deg, #607d8b, #90a4ae);
+}
+
+.pullCard {
+  flex: 1;
+  min-height: 0;
+  border-radius: 24px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: auto;
+}
+
+.pullEmpty {
+  text-align: center;
+  opacity: 0.65;
+  font-weight: 700;
+}
+
+.pullResult {
+  text-align: center;
+}
+
+.pullResult .rarity {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: white;
+}
+
+.pullResult .name {
+  font-size: 34px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.pullResult .meta {
+  font-size: 16px;
+  opacity: 0.82;
+  margin-bottom: 12px;
+}
+
+.pullResult .ovr {
+  font-size: 52px;
+  font-weight: 900;
+  color: #ffd54a;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+
+.pullStats {
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* PACK PULL OVERLAY */
+#pullOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(env(safe-area-inset-top) + 16px)
+    calc(env(safe-area-inset-right) + 16px)
+    calc(env(safe-area-inset-bottom) + 16px)
+    calc(env(safe-area-inset-left) + 16px);
+  background: rgba(0,0,0,0.78);
+  backdrop-filter: blur(8px);
+}
+
+#pullOverlay.active {
+  display: flex;
+}
+
+.pullOverlayCard {
+  width: min(94vw, 560px);
+  max-height: 92vh;
+  overflow: auto;
+  border-radius: 28px;
+  background: linear-gradient(to bottom, rgba(12,18,34,0.96), rgba(18,28,48,0.96));
+  border: 2px solid rgba(255,255,255,0.10);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  padding: 20px;
+}
+
+.pullOverlayCard.rarity-common {
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.08), 0 24px 60px rgba(0,0,0,0.45);
+}
+
+.pullOverlayCard.rarity-uncommon {
+  box-shadow: 0 0 0 2px rgba(102,255,102,0.24), 0 0 28px rgba(102,255,102,0.16), 0 24px 60px rgba(0,0,0,0.45);
+}
+
+.pullOverlayCard.rarity-rare {
+  box-shadow: 0 0 0 2px rgba(57,212,255,0.24), 0 0 28px rgba(57,212,255,0.16), 0 24px 60px rgba(0,0,0,0.45);
+}
+
+.pullOverlayCard.rarity-epic {
+  box-shadow: 0 0 0 2px rgba(213,0,249,0.24), 0 0 28px rgba(213,0,249,0.16), 0 24px 60px rgba(0,0,0,0.45);
+}
+
+.pullOverlayCard.rarity-legendary {
+  box-shadow: 0 0 0 2px rgba(255,193,7,0.24), 0 0 28px rgba(255,193,7,0.16), 0 24px 60px rgba(0,0,0,0.45);
+}
+
+.pullOverlayCard.rarity-ultimate {
+  box-shadow: 0 0 0 2px rgba(255,82,82,0.28), 0 0 34px rgba(255,82,82,0.20), 0 24px 60px rgba(0,0,0,0.45);
+}
+
+.pullOverlayTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pullOverlayName {
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.pullOverlayMeta {
+  font-size: 15px;
+  opacity: 0.82;
+  font-weight: 700;
+}
+
+.pullOverlayBadge {
+  min-width: 92px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  text-align: center;
+  color: white;
+  background: linear-gradient(45deg, #ffae00, #ff7b00);
+}
+
+.pullOverlayBadge .num {
+  display: block;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.pullOverlayBadge .label {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.pullOverlayRarity {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: white;
+}
+
+.pullOverlayActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.overlayBtn {
+  border: none;
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: white;
+  font-weight: 900;
+}
+
+.overlayBackBtn {
+  background: rgba(255,255,255,0.10);
+}
+
+.overlaySellBtn {
+  background: linear-gradient(45deg, #ff4d4d, #ff8a65);
+}
+
+/* AUCTION */
+.auctionWrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  gap: 12px;
+}
+
+.auctionTopRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.auctionRefreshInfo {
+  font-size: 14px;
+  font-weight: 800;
+  opacity: 0.82;
+}
+
+.testGameBtn {
+  border: none;
+  background: linear-gradient(45deg, #ff7b00, #ffae00);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 900;
+}
+
+.auctionScroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+.auctionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.auctionCard {
+  border-radius: 22px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 16px;
+}
+
+.auctionCardName {
+  font-size: 22px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.auctionCardMeta {
+  font-size: 14px;
+  opacity: 0.78;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.auctionOvrRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.auctionOvrBadge {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: linear-gradient(45deg, #ffae00, #ff7b00);
+  color: white;
+  font-weight: 900;
+}
+
+.auctionPrice {
+  color: #ffd54a;
+  font-weight: 900;
+  font-size: 18px;
+}
+
+.auctionStats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.buyAuctionBtn {
+  border: none;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: white;
+  font-weight: 900;
+  background: linear-gradient(45deg, #00c853, #69f0ae);
+}
+
+.buyAuctionBtn:disabled {
+  opacity: 0.45;
+}
+
+.auctionEmpty {
+  opacity: 0.7;
+  font-weight: 800;
+  text-align: center;
+  padding: 30px 0;
+}
+
+/* simple placeholders */
+.placeholderCard {
+  flex: 1;
+  border-radius: 24px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 900;
+  opacity: 0.72;
+}
+
+/* landscape tweaks */
+@media (orientation: landscape) {
+  .menuBar {
+    bottom: calc(env(safe-area-inset-bottom) + 18px);
+    gap: 8px;
+  }
+
+  .menuBtn {
+    width: 116px;
+    padding: 12px 8px;
+    font-size: 11px;
+  }
+
+  .fieldHeader {
+    margin-bottom: 8px;
+  }
+
+  .playerSpot {
+    width: 118px;
+    min-height: 70px;
+    padding: 7px 6px 8px;
+  }
+
+  .spot-ol {
+    width: 136px;
+  }
+
+  .playerName {
+    font-size: 14px;
+  }
+
+  .detailIdentity h2,
+  .pullOverlayName {
+    font-size: 24px;
+  }
+
+  .pullResult .name {
+    font-size: 28px;
+  }
+
+  .pullResult .ovr {
+    font-size: 44px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="startScreen" class="screen active">
+  <div class="startTitle">Pocket Drive</div>
+  <div class="startSub">Rotate your phone for best experience</div>
+  <button class="startBtn" onclick="goMenu()">Start</button>
+</div>
+
+<div id="menuScreen" class="screen">
+  <img class="menuBg" src="bg.png" alt="Pocket Drive background" />
+  <div class="menuOverlay"></div>
+
+  <div class="topHud">
+    <div class="coinBadge">Coins: <span id="coinValueMenu">100000</span></div>
+  </div>
+
+  <div class="menuBar">
+    <button class="menuBtn seasons" onclick="showComingSoon('Seasons')">SEASONS</button>
+    <button class="menuBtn team" onclick="goTeam()">TEAM VIEW</button>
+    <button class="menuBtn auction" onclick="goAuction()">AUCTION HOUSE</button>
+    <button class="menuBtn packs" onclick="goPacks()">PACK DRAW</button>
+    <button class="menuBtn settings" onclick="showComingSoon('Settings')">SETTINGS</button>
+  </div>
+</div>
+
+<div id="teamScreen" class="screen appScreen">
+  <div class="topBar">
+    <div class="teamHeaderWrap">
+      <div class="screenTitle">View Team</div>
+      <div class="teamOvrBadge">
+        <span id="teamOvrValue">60</span>
+        <small>TEAM OVR</small>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px;">
+      <button class="backBtn" onclick="goBench()">Bench</button>
+      <button class="backBtn" onclick="goMenu()">Back</button>
+    </div>
+  </div>
+
+  <div class="teamBody">
+    <div id="lineupView">
+      <div class="fieldCard">
+        <div class="fieldHeader">OFFENSIVE LINEUP</div>
+        <div class="fieldArea">
+          <div class="hashMarks">
+            <div class="hashRow" style="top:14.5%;"><div class="leftHashes"></div><div class="rightHashes"></div></div>
+            <div class="hashRow" style="top:29.5%;"><div class="leftHashes"></div><div class="rightHashes"></div></div>
+            <div class="hashRow" style="top:44.5%;"><div class="leftHashes"></div><div class="rightHashes"></div></div>
+            <div class="hashRow" style="top:59.5%;"><div class="leftHashes"></div><div class="rightHashes"></div></div>
+            <div class="hashRow" style="top:74.5%;"><div class="leftHashes"></div><div class="rightHashes"></div></div>
+            <div class="hashRow" style="top:89.5%;"><div class="leftHashes"></div><div class="rightHashes"></div></div>
+          </div>
+
+          <button class="playerSpot spot-wr1" data-slot="wr1"></button>
+          <button class="playerSpot spot-ol" data-slot="ol"></button>
+          <button class="playerSpot spot-wr2" data-slot="wr2"></button>
+          <button class="playerSpot spot-qb" data-slot="qb"></button>
+          <button class="playerSpot spot-rb" data-slot="rb"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="detailView">
+      <div class="detailCard">
+        <div class="detailTopBar">
+          <div class="screenTitle" style="font-size:22px;">Player Details</div>
+          <button class="detailBackBtn" onclick="showLineup()">Back</button>
+        </div>
+
+        <div class="detailTop">
+          <div class="detailIdentity">
+            <h2 id="detailName">Jaxon Reed</h2>
+            <div class="meta" id="detailMeta">QB • Franchise Starter</div>
+          </div>
+
+          <div class="ovrBadge">
+            <span class="num" id="detailOvr">60</span>
+            <span class="label">OVR</span>
+          </div>
+        </div>
+
+        <div class="archetype" id="detailArchetype">Field General</div>
+
+        <div style="display:flex; gap:10px; margin-bottom:14px;">
+          <button id="swapBtn" class="swapBtn" style="margin-bottom:0;">Swap</button>
+          <button id="quicksellBtn" class="quicksellBtn" style="margin-bottom:0;">Quicksell</button>
+        </div>
+
+        <div id="swapPanel">
+          <div style="font-size:13px; font-weight:800; opacity:.8; margin-bottom:10px;">Available Players</div>
+          <div id="swapList"></div>
+        </div>
+
+        <div class="statsWrap" id="statsWrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="benchScreen" class="screen appScreen">
+  <div class="topBar">
+    <div class="screenTitle">Bench Players</div>
+    <button class="backBtn" onclick="goTeam()">Back</button>
+  </div>
+
+  <div class="bodyFill">
+    <div class="benchWrap">
+      <div class="benchScroller">
+        <div class="benchGrid" id="benchGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="packsScreen" class="screen appScreen">
+  <div class="topBar">
+    <div class="screenTitle">Pack Draw</div>
+    <button class="backBtn" onclick="goMenu()">Back</button>
+  </div>
+
+  <div style="margin-bottom:12px;">
+    <div class="coinBadge" style="display:inline-block;">Coins: <span id="coinValuePacks">100000</span></div>
+  </div>
+
+  <div class="bodyFill">
+    <div style="display:flex; flex-direction:column; width:100%; gap:14px; min-height:0;">
+      <div class="packScroller">
+        <div class="packGrid">
+          <div class="packCard">
+            <div class="packName">Starter Pack</div>
+            <div class="packPrice">500 Coins</div>
+            <div class="packOdds">
+              Common-heavy pack.<br>
+              Very small chance at top-end pulls.
+            </div>
+            <div class="packActionRow">
+              <button class="packOpenBtn" onclick="openPack('starter')">Open Pack</button>
+              <button class="infoBtn" onclick="showPackInfo('starter')">Info</button>
+            </div>
+          </div>
+
+          <div class="packCard">
+            <div class="packName">Pro Pack</div>
+            <div class="packPrice">1200 Coins</div>
+            <div class="packOdds">
+              Better shot at solid upgrades.<br>
+              Low chance at elite-tier pulls.
+            </div>
+            <div class="packActionRow">
+              <button class="packOpenBtn" onclick="openPack('pro')">Open Pack</button>
+              <button class="infoBtn" onclick="showPackInfo('pro')">Info</button>
+            </div>
+          </div>
+
+          <div class="packCard">
+            <div class="packName">Elite Pack</div>
+            <div class="packPrice">2500 Coins</div>
+            <div class="packOdds">
+              Strong premium odds.<br>
+              Still no guarantee at a monster pull.
+            </div>
+            <div class="packActionRow">
+              <button class="packOpenBtn" onclick="openPack('elite')">Open Pack</button>
+              <button class="infoBtn" onclick="showPackInfo('elite')">Info</button>
+            </div>
+          </div>
+
+          <div class="packCard">
+            <div class="packName">Ultimate Pack</div>
+            <div class="packPrice">5000 Coins</div>
+            <div class="packOdds">
+              Best odds for premium cards.<br>
+              Highest chance at Legendary and Ultimate pulls.
+            </div>
+            <div class="packActionRow">
+              <button class="packOpenBtn" onclick="openPack('ultimate')">Open Pack</button>
+              <button class="infoBtn" onclick="showPackInfo('ultimate')">Info</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pullCard" id="pullCard">
+        <div class="pullEmpty">Open a pack to reveal a new player.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="pullOverlay">
+  <div class="pullOverlayCard" id="pullOverlayCard">
+    <div class="pullOverlayTop">
+      <div>
+        <div class="pullOverlayName" id="overlayName">Player Name</div>
+        <div class="pullOverlayMeta" id="overlayMeta">QB • Archetype</div>
+      </div>
+      <div class="pullOverlayBadge">
+        <span class="num" id="overlayOvr">60</span>
+        <span class="label">OVR</span>
+      </div>
+    </div>
+
+    <div class="pullOverlayRarity" id="overlayRarity">COMMON</div>
+    <div class="statsWrap" id="overlayStats"></div>
+
+    <div class="pullOverlayActions">
+      <button class="overlayBtn overlayBackBtn" onclick="closePullOverlay()">Back</button>
+      <button class="overlayBtn overlaySellBtn" id="overlaySellBtn">Quicksell</button>
+    </div>
+  </div>
+</div>
+
+<div id="auctionScreen" class="screen appScreen">
+  <div class="topBar">
+    <div class="screenTitle">Auction House</div>
+    <button class="backBtn" onclick="goMenu()">Back</button>
+  </div>
+
+  <div style="margin-bottom:12px;">
+    <div class="coinBadge" style="display:inline-block;">Coins: <span id="coinValueAuction">100000</span></div>
+  </div>
+
+  <div class="bodyFill">
+    <div class="auctionWrap">
+      <div class="auctionTopRow">
+        <div class="auctionRefreshInfo">
+          Refresh in <span id="auctionRefreshGamesLeft">5</span> games
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="testGameBtn" onclick="recordCompletedGame()">Finish Game (Test)</button>
+        </div>
+      </div>
+
+      <div class="auctionScroller">
+        <div class="auctionGrid" id="auctionGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="seasonsScreen" class="screen appScreen">
+  <div class="topBar">
+    <div class="screenTitle">Seasons</div>
+    <button class="backBtn" onclick="goMenu()">Back</button>
+  </div>
+  <div class="bodyFill">
+    <div class="placeholderCard">Seasons Coming Soon</div>
+  </div>
+</div>
+
+<div id="settingsScreen" class="screen appScreen">
+  <div class="topBar">
+    <div class="screenTitle">Settings</div>
+    <button class="backBtn" onclick="goMenu()">Back</button>
+  </div>
+  <div class="bodyFill">
+    <div class="placeholderCard">Settings Coming Soon</div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = "pocket_drive_save_v2_test";
+let coins = 100000;
+
+const namePool = {
+  first: ["Jaxon", "Mason", "Ty", "Devon", "Malik", "Trey", "Cole", "Grant", "Rico", "Kris", "Darius", "Evan", "Noah", "Luca", "Bryce", "Cam", "Zane", "Jett", "Rhett", "Kade", "Roman", "Talon"],
+  last: ["Reed", "Vale", "Harper", "Price", "Stone", "Lawson", "Mercer", "Holloway", "Lane", "Dalton", "Cross", "Bennett", "Miles", "Drake", "Turner", "Hayes", "Frost", "Coleman", "West", "Bishop", "Nolan", "Pierce"]
+};
+
+let nextGeneratedId = 100;
+let auctionListings = [];
+let gamesPlayedSinceAuctionRefresh = 0;
+const AUCTION_REFRESH_GAMES = 5;
+
+const allPlayers = {
+  qb1: {
+    id: "qb1",
+    slotType: "qb",
+    position: "QB",
+    name: "Jaxon Reed",
+    role: "Starter QB",
+    overall: 60,
+    archetype: "Field General",
+    stats: { Accuracy: 63, Strength: 60, Speed: 58 },
+    starter: true
+  },
+  qb2: {
+    id: "qb2",
+    slotType: "qb",
+    position: "QB",
+    name: "Mason Vale",
+    role: "Backup QB",
+    overall: 61,
+    archetype: "Gunslinger",
+    stats: { Accuracy: 60, Strength: 64, Speed: 56 },
+    starter: true
+  },
+
+  rb1: {
+    id: "rb1",
+    slotType: "rb",
+    position: "RB",
+    name: "Malik Stone",
+    role: "Starter RB",
+    overall: 60,
+    archetype: "Balanced Runner",
+    stats: { Speed: 61, "Break Tackle": 60, Agility: 60 },
+    starter: true
+  },
+  rb2: {
+    id: "rb2",
+    slotType: "rb",
+    position: "RB",
+    name: "Trey Lawson",
+    role: "Backup RB",
+    overall: 62,
+    archetype: "Power Runner",
+    stats: { Speed: 58, "Break Tackle": 65, Agility: 57 },
+    starter: true
+  },
+
+  wr1: {
+    id: "wr1",
+    slotType: "wr",
+    position: "WR",
+    name: "Ty Harper",
+    role: "Starter WR",
+    overall: 60,
+    archetype: "Route Technician",
+    stats: { Catching: 62, Speed: 59, Agility: 60 },
+    starter: true
+  },
+  wr2: {
+    id: "wr2",
+    slotType: "wr",
+    position: "WR",
+    name: "Devon Price",
+    role: "Starter WR",
+    overall: 60,
+    archetype: "Deep Threat",
+    stats: { Catching: 57, Speed: 64, Agility: 61 },
+    starter: true
+  },
+  wr3: {
+    id: "wr3",
+    slotType: "wr",
+    position: "WR",
+    name: "Kris Dalton",
+    role: "Bench WR",
+    overall: 61,
+    archetype: "Possession Receiver",
+    stats: { Catching: 64, Speed: 57, Agility: 58 },
+    starter: true
+  },
+  wr4: {
+    id: "wr4",
+    slotType: "wr",
+    position: "WR",
+    name: "Rico Lane",
+    role: "Bench WR",
+    overall: 63,
+    archetype: "Deep Threat",
+    stats: { Catching: 59, Speed: 66, Agility: 62 },
+    starter: true
+  },
+
+  ol1: {
+    id: "ol1",
+    slotType: "ol",
+    position: "OL",
+    name: "Cole Mercer",
+    role: "Starter OL",
+    overall: 60,
+    archetype: "Balanced Blocker",
+    stats: { "Pass Block": 60, "Run Block": 60, Strength: 61 },
+    starter: true
+  },
+  ol2: {
+    id: "ol2",
+    slotType: "ol",
+    position: "OL",
+    name: "Grant Holloway",
+    role: "Bench OL",
+    overall: 62,
+    archetype: "Road Grader",
+    stats: { "Pass Block": 57, "Run Block": 65, Strength: 64 },
+    starter: true
+  }
+};
+
+const lineup = {
+  qb: "qb1",
+  rb: "rb1",
+  wr1: "wr1",
+  wr2: "wr2",
+  ol: "ol1"
+};
+
+const statsWrap = document.getElementById("statsWrap");
+const detailName = document.getElementById("detailName");
+const detailMeta = document.getElementById("detailMeta");
+const detailOvr = document.getElementById("detailOvr");
+const detailArchetype = document.getElementById("detailArchetype");
+const lineupView = document.getElementById("lineupView");
+const detailView = document.getElementById("detailView");
+const swapBtn = document.getElementById("swapBtn");
+const quicksellBtn = document.getElementById("quicksellBtn");
+const swapPanel = document.getElementById("swapPanel");
+const swapList = document.getElementById("swapList");
+const teamOvrValue = document.getElementById("teamOvrValue");
+const coinValueMenu = document.getElementById("coinValueMenu");
+const coinValuePacks = document.getElementById("coinValuePacks");
+const coinValueAuction = document.getElementById("coinValueAuction");
+const pullCard = document.getElementById("pullCard");
+const auctionGrid = document.getElementById("auctionGrid");
+const auctionRefreshGamesLeft = document.getElementById("auctionRefreshGamesLeft");
+const benchGrid = document.getElementById("benchGrid");
+
+const pullOverlay = document.getElementById("pullOverlay");
+const pullOverlayCard = document.getElementById("pullOverlayCard");
+const overlayName = document.getElementById("overlayName");
+const overlayMeta = document.getElementById("overlayMeta");
+const overlayOvr = document.getElementById("overlayOvr");
+const overlayRarity = document.getElementById("overlayRarity");
+const overlayStats = document.getElementById("overlayStats");
+const overlaySellBtn = document.getElementById("overlaySellBtn");
+
+let selectedSlot = null;
+let currentPulledPlayerId = null;
+
+function saveGame() {
+  const saveData = {
+    coins,
+    allPlayers,
+    lineup,
+    nextGeneratedId,
+    auctionListings,
+    gamesPlayedSinceAuctionRefresh
+  };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+}
+
+function loadGame() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return;
+
+  try {
+    const data = JSON.parse(raw);
+
+    if (typeof data.coins === "number") coins = data.coins;
+
+    if (data.allPlayers) {
+      Object.keys(allPlayers).forEach(k => delete allPlayers[k]);
+      Object.assign(allPlayers, data.allPlayers);
+    }
+
+    if (data.lineup) {
+      Object.keys(lineup).forEach(k => {
+        if (data.lineup[k]) lineup[k] = data.lineup[k];
+      });
+    }
+
+    if (typeof data.nextGeneratedId === "number") nextGeneratedId = data.nextGeneratedId;
+    if (Array.isArray(data.auctionListings)) auctionListings = data.auctionListings;
+    if (typeof data.gamesPlayedSinceAuctionRefresh === "number") {
+      gamesPlayedSinceAuctionRefresh = data.gamesPlayedSinceAuctionRefresh;
+    }
+  } catch (err) {
+    console.error("Failed to load save:", err);
+  }
+}
+
+function updateCoinsUI() {
+  coinValueMenu.textContent = coins;
+  coinValuePacks.textContent = coins;
+  coinValueAuction.textContent = coins;
+}
+
+function goMenu() {
+  setScreen("menuScreen");
+  showLineup();
+  updateCoinsUI();
+}
+
+function goTeam() {
+  setScreen("teamScreen");
+  renderLineup();
+  updateTeamOvr();
+  showLineup();
+}
+
+function goBench() {
+  setScreen("benchScreen");
+  renderBenchPlayers();
+}
+
+function goPacks() {
+  setScreen("packsScreen");
+  updateCoinsUI();
+}
+
+function goAuction() {
+  setScreen("auctionScreen");
+  updateCoinsUI();
+
+  if (!auctionListings.length) {
+    generateAuctionListings();
+  }
+
+  renderAuctionHouse();
+  updateAuctionRefreshUI();
+}
+
+function showComingSoon(name) {
+  alert(`${name} coming soon`);
+}
+
+function setScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function showLineup() {
+  lineupView.style.display = "flex";
+  detailView.classList.remove("active");
+  swapPanel.style.display = "none";
+}
+
+function showDetails() {
+  lineupView.style.display = "none";
+  detailView.classList.add("active");
+}
+
+function getPlayerBySlot(slot) {
+  return allPlayers[lineup[slot]];
+}
+
+function calculateTeamOvr() {
+  const starterIds = Object.values(lineup);
+  const total = starterIds.reduce((sum, id) => sum + allPlayers[id].overall, 0);
+  return Math.round(total / starterIds.length);
+}
+
+function updateTeamOvr() {
+  teamOvrValue.textContent = calculateTeamOvr();
+}
+
+function renderLineup() {
+  document.querySelectorAll(".playerSpot").forEach(btn => {
+    const slot = btn.dataset.slot;
+    const player = getPlayerBySlot(slot);
+    const posLabel = slot === "wr1" ? "WR1" : slot === "wr2" ? "WR2" : player.position;
+
+    btn.innerHTML = `
+      <span class="posLabel">${posLabel}</span>
+      <span class="playerName">${player.name}</span>
+      <span class="playerOverall">OVR ${player.overall}</span>
+    `;
+  });
+}
+
+function getBenchPlayers() {
+  const lineupIds = new Set(Object.values(lineup));
+  return Object.values(allPlayers).filter(player => !lineupIds.has(player.id));
+}
+
+function inferRarityFromOverall(overall) {
+  if (overall <= 69) return "common";
+  if (overall <= 79) return "uncommon";
+  if (overall <= 89) return "rare";
+  if (overall <= 94) return "epic";
+  if (overall <= 98) return "legendary";
+  return "ultimate";
+}
+
+function getQuicksellValue(player) {
+  const baseValue = getAuctionPrice(player.overall, player.rarity || inferRarityFromOverall(player.overall));
+  return Math.max(50, Math.round(baseValue * 0.5));
+}
+
+function renderBenchPlayers() {
+  benchGrid.innerHTML = "";
+
+  const benchPlayers = getBenchPlayers().sort((a, b) => b.overall - a.overall);
+
+  if (!benchPlayers.length) {
+    benchGrid.innerHTML = `<div class="benchEmpty">No bench players available.</div>`;
+    return;
+  }
+
+  benchPlayers.forEach(player => {
+    const quicksellValue = getQuicksellValue(player);
+    const canSell = !player.starter;
+
+    const statsHtml = Object.entries(player.stats).map(([name, value]) => `
+      <div class="statRow">
+        <div class="statName">${name}</div>
+        <div class="statBar">
+          <div class="statFill" style="width:${value}%"></div>
+        </div>
+        <div class="statValue">${value}</div>
+      </div>
+    `).join("");
+
+    const card = document.createElement("div");
+    card.className = "benchCard";
+    card.innerHTML = `
+      <div class="benchCardName">${player.name}</div>
+      <div class="benchCardMeta">${player.position} • ${player.archetype}</div>
+
+      <div class="benchOvrRow">
+        <div class="benchOvrBadge">OVR ${player.overall}</div>
+        <div class="benchValue">${canSell ? `${quicksellValue} Coins` : "Starter Card"}</div>
+      </div>
+
+      <div class="benchStats">${statsHtml}</div>
+
+      <div class="benchActionRow">
+        <button class="benchSellBtn" ${canSell ? "" : "disabled"}>
+          ${canSell ? `Quicksell` : `Cannot Sell`}
+        </button>
+      </div>
+    `;
+
+    const sellBtn = card.querySelector(".benchSellBtn");
+    if (canSell) {
+      sellBtn.addEventListener("click", () => quicksellBenchPlayer(player.id));
+    }
+
+    benchGrid.appendChild(card);
+  });
+}
+
+function quicksellBenchPlayer(playerId) {
+  const player = allPlayers[playerId];
+  if (!player || player.starter) return;
+
+  const value = getQuicksellValue(player);
+  coins += value;
+  delete allPlayers[playerId];
+
+  updateCoinsUI();
+  renderBenchPlayers();
+  renderLineup();
+  updateTeamOvr();
+  saveGame();
+
+  alert(`${player.name} quicksold for ${value} coins`);
+}
+
+function getBenchOptions(slot) {
+  const currentPlayer = getPlayerBySlot(slot);
+  const slotType = currentPlayer.slotType;
+
+  return Object.values(allPlayers).filter(p => {
+    if (p.slotType !== slotType) return false;
+    return !Object.values(lineup).includes(p.id);
+  }).sort((a, b) => b.overall - a.overall);
+}
+
+function renderSwapOptions(slot) {
+  const options = getBenchOptions(slot);
+  swapList.innerHTML = "";
+
+  if (!options.length) {
+    swapList.innerHTML = `<div style="opacity:.65; font-size:13px;">No available players to swap.</div>`;
+    return;
+  }
+
+  options.forEach(player => {
+    const btn = document.createElement("button");
+    btn.className = "swapOption";
+    btn.innerHTML = `
+      <div class="swapOptionName">${player.name} — OVR ${player.overall}</div>
+      <div class="swapOptionMeta">${player.position} • ${player.archetype}</div>
+    `;
+    btn.addEventListener("click", () => swapPlayer(slot, player.id));
+    swapList.appendChild(btn);
+  });
+}
+
+function swapPlayer(slot, newPlayerId) {
+  lineup[slot] = newPlayerId;
+  renderLineup();
+  updateTeamOvr();
+  selectPlayer(slot);
+  swapPanel.style.display = "none";
+  saveGame();
+}
+
+function isPlayerInLineup(playerId) {
+  return Object.values(lineup).includes(playerId);
+}
+
+function selectPlayer(slot) {
+  selectedSlot = slot;
+  const player = getPlayerBySlot(slot);
+
+  detailName.textContent = player.name;
+  detailMeta.textContent = `${player.position} • ${player.role}`;
+  detailOvr.textContent = player.overall;
+  detailArchetype.textContent = player.archetype;
+
+  statsWrap.innerHTML = "";
+
+  Object.entries(player.stats).forEach(([statName, value]) => {
+    const row = document.createElement("div");
+    row.className = "statRow";
+
+    row.innerHTML = `
+      <div class="statName">${statName}</div>
+      <div class="statBar">
+        <div class="statFill" style="width:${value}%"></div>
+      </div>
+      <div class="statValue">${value}</div>
+    `;
+
+    statsWrap.appendChild(row);
+  });
+
+  const canQuicksell = !player.starter && !isPlayerInLineup(player.id);
+  quicksellBtn.disabled = !canQuicksell;
+  quicksellBtn.textContent = canQuicksell
+    ? `Quicksell for ${getQuicksellValue(player)}`
+    : player.starter
+      ? "Starter Card"
+      : "In Lineup";
+
+  renderSwapOptions(slot);
+  showDetails();
+}
+
+function choice(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function clampStat(v) {
+  return Math.max(55, Math.min(99, Math.round(v)));
+}
+
+function rarityRange(rarity) {
+  if (rarity === "common") return [60, 69];
+  if (rarity === "uncommon") return [70, 79];
+  if (rarity === "rare") return [80, 89];
+  if (rarity === "epic") return [90, 94];
+  if (rarity === "legendary") return [95, 98];
+  return [99, 99];
+}
+
+function rollRarity(packType) {
+  const r = Math.random();
+
+  if (packType === "starter") {
+    if (r < 0.78) return "common";
+    if (r < 0.96) return "uncommon";
+    if (r < 0.995) return "rare";
+    if (r < 0.9995) return "epic";
+    if (r < 0.99999) return "legendary";
+    return "ultimate";
+  }
+
+  if (packType === "pro") {
+    if (r < 0.50) return "common";
+    if (r < 0.82) return "uncommon";
+    if (r < 0.96) return "rare";
+    if (r < 0.995) return "epic";
+    if (r < 0.9995) return "legendary";
+    return "ultimate";
+  }
+
+  if (packType === "elite") {
+    if (r < 0.20) return "common";
+    if (r < 0.53) return "uncommon";
+    if (r < 0.83) return "rare";
+    if (r < 0.96) return "epic";
+    if (r < 0.997) return "legendary";
+    return "ultimate";
+  }
+
+  if (packType === "ultimate") {
+    if (r < 0.05) return "common";
+    if (r < 0.20) return "uncommon";
+    if (r < 0.55) return "rare";
+    if (r < 0.85) return "epic";
+    if (r < 0.98) return "legendary";
+    return "ultimate";
+  }
+
+  return "common";
+}
+
+function getArchetype(position) {
+  if (position === "QB") return choice(["Gunslinger", "Field General", "Scrambler"]);
+  if (position === "RB") return choice(["Power Runner", "Balanced Runner", "Home Run Back"]);
+  if (position === "WR") return choice(["Possession Receiver", "Route Technician", "Deep Threat"]);
+  if (position === "OL") return choice(["Wall", "Road Grader", "Balanced Blocker"]);
+  return "Balanced";
+}
+
+function generateStats(position, overall, archetype) {
+  if (position === "QB") {
+    if (archetype === "Gunslinger") {
+      return {
+        Accuracy: clampStat(overall + rand(0, 4)),
+        Strength: clampStat(overall + rand(1, 5)),
+        Speed: clampStat(58 + (overall - 60) * 0.30 + rand(-3, 2))
+      };
+    }
+
+    if (archetype === "Field General") {
+      return {
+        Accuracy: clampStat(overall + rand(0, 3)),
+        Strength: clampStat(overall - 1 + rand(-1, 3)),
+        Speed: clampStat(56 + (overall - 60) * 0.20 + rand(-3, 2))
+      };
+    }
+
+    if (archetype === "Scrambler") {
+      return {
+        Accuracy: clampStat(overall - 6 + rand(-2, 2)),
+        Strength: clampStat(overall - 5 + rand(-2, 2)),
+        Speed: clampStat(72 + (overall - 60) * 0.70 + rand(-2, 3))
+      };
+    }
+  }
+
+  if (position === "RB") {
+    if (archetype === "Power Runner") {
+      return {
+        Speed: clampStat(overall - 4 + rand(-2, 2)),
+        "Break Tackle": clampStat(overall + 3 + rand(0, 4)),
+        Agility: clampStat(overall - 3 + rand(-2, 2))
+      };
+    }
+
+    if (archetype === "Balanced Runner") {
+      return {
+        Speed: clampStat(overall + rand(-2, 2)),
+        "Break Tackle": clampStat(overall + rand(-2, 2)),
+        Agility: clampStat(overall + rand(-2, 2))
+      };
+    }
+
+    if (archetype === "Home Run Back" || archetype === "Elusive Runner") {
+      return {
+        Speed: clampStat(overall + 2 + rand(0, 4)),
+        "Break Tackle": clampStat(overall - 3 + rand(-2, 2)),
+        Agility: clampStat(overall + 1 + rand(0, 4))
+      };
+    }
+  }
+
+  if (position === "WR") {
+    if (archetype === "Possession Receiver") {
+      return {
+        Catching: clampStat(overall + 2 + rand(0, 3)),
+        Speed: clampStat(overall - 5 + rand(-2, 2)),
+        Agility: clampStat(overall - 3 + rand(-2, 2))
+      };
+    }
+
+    if (archetype === "Route Technician") {
+      return {
+        Catching: clampStat(overall + 1 + rand(0, 3)),
+        Speed: clampStat(overall - 2 + rand(-2, 2)),
+        Agility: clampStat(overall + rand(-1, 3))
+      };
+    }
+
+    if (archetype === "Deep Threat" || archetype === "Speedster" || archetype === "Game Breaker" || archetype === "Playmaker") {
+      return {
+        Catching: clampStat(overall - 2 + rand(-2, 2)),
+        Speed: clampStat(overall + 2 + rand(0, 4)),
+        Agility: clampStat(overall + 1 + rand(0, 3))
+      };
+    }
+  }
+
+  if (position === "OL") {
+    if (archetype === "Wall") {
+      return {
+        "Pass Block": clampStat(overall + 2 + rand(0, 4)),
+        "Run Block": clampStat(overall - 1 + rand(-2, 2)),
+        Strength: clampStat(overall + 2 + rand(0, 4))
+      };
+    }
+
+    if (archetype === "Road Grader") {
+      return {
+        "Pass Block": clampStat(overall - 4 + rand(-2, 2)),
+        "Run Block": clampStat(overall + 2 + rand(0, 4)),
+        Strength: clampStat(overall + 1 + rand(0, 4))
+      };
+    }
+
+    if (archetype === "Balanced Blocker") {
+      return {
+        "Pass Block": clampStat(overall + rand(-2, 2)),
+        "Run Block": clampStat(overall + rand(-2, 2)),
+        Strength: clampStat(overall + rand(-2, 2))
+      };
+    }
+  }
+
+  return {
+    Speed: clampStat(overall),
+    Agility: clampStat(overall),
+    Strength: clampStat(overall)
+  };
+}
+
+function getAuctionPrice(overall, rarity) {
+  let price;
+
+  if (overall <= 69) {
+    price = 250 + (overall - 60) * 60;
+  } else if (overall <= 79) {
+    price = 900 + (overall - 70) * 140;
+  } else if (overall <= 89) {
+    price = 2400 + (overall - 80) * 325;
+  } else if (overall <= 94) {
+    price = 6500 + (overall - 90) * 900;
+  } else if (overall <= 98) {
+    price = 13000 + (overall - 95) * 2200;
+  } else {
+    price = 25000;
+  }
+
+  if (rarity === "uncommon") price += 100;
+  if (rarity === "rare") price += 400;
+  if (rarity === "epic") price += 1200;
+  if (rarity === "legendary") price += 3500;
+  if (rarity === "ultimate") price += 10000;
+
+  return Math.round(price / 50) * 50;
+}
+
+function rarityStyle(rarity) {
+  if (rarity === "common") return "background: rgba(255,255,255,0.10);";
+  if (rarity === "uncommon") return "background: linear-gradient(45deg, #4caf50, #8bc34a);";
+  if (rarity === "rare") return "background: linear-gradient(45deg, #00a2ff, #39d4ff);";
+  if (rarity === "epic") return "background: linear-gradient(45deg, #7b1fff, #d500f9);";
+  if (rarity === "legendary") return "background: linear-gradient(45deg, #ff8f00, #ffd54f); color: black;";
+  return "background: linear-gradient(45deg, #ff1744, #ffea00); color: black;";
+}
+
+function createGeneratedPlayer(packType) {
+  const rarity = rollRarity(packType);
+  const [minOvr, maxOvr] = rarityRange(rarity);
+  const overall = rand(minOvr, maxOvr);
+  const slotType = choice(["qb", "rb", "wr", "ol"]);
+
+  const positionMap = {
+    qb: "QB",
+    rb: "RB",
+    wr: "WR",
+    ol: "OL"
+  };
+
+  const position = positionMap[slotType];
+  const name = `${choice(namePool.first)} ${choice(namePool.last)}`;
+  const archetype = getArchetype(position);
+  const stats = generateStats(position, overall, archetype);
+  const id = `${slotType}${nextGeneratedId++}`;
+
+  const player = {
+    id,
+    slotType,
+    position,
+    name,
+    role: "Pack Pull",
+    overall,
+    archetype,
+    stats,
+    rarity,
+    starter: false
+  };
+
+  allPlayers[id] = player;
+  return player;
+}
+
+function generateAuctionPlayer() {
+  const r = Math.random();
+  let rarity = "common";
+
+  if (r < 0.38) rarity = "common";
+  else if (r < 0.68) rarity = "uncommon";
+  else if (r < 0.88) rarity = "rare";
+  else if (r < 0.97) rarity = "epic";
+  else if (r < 0.997) rarity = "legendary";
+  else rarity = "ultimate";
+
+  const [minOvr, maxOvr] = rarityRange(rarity);
+  const overall = rand(minOvr, maxOvr);
+  const slotType = choice(["qb", "rb", "wr", "ol"]);
+
+  const positionMap = {
+    qb: "QB",
+    rb: "RB",
+    wr: "WR",
+    ol: "OL"
+  };
+
+  const position = positionMap[slotType];
+  const name = `${choice(namePool.first)} ${choice(namePool.last)}`;
+  const archetype = getArchetype(position);
+  const stats = generateStats(position, overall, archetype);
+  const price = getAuctionPrice(overall, rarity);
+
+  return {
+    id: `auction_${nextGeneratedId++}`,
+    slotType,
+    position,
+    name,
+    role: "Auction Prospect",
+    overall,
+    archetype,
+    stats,
+    rarity,
+    price,
+    starter: false
+  };
+}
+
+function generateAuctionListings() {
+  auctionListings = Array.from({ length: 8 }, () => generateAuctionPlayer());
+}
+
+function renderAuctionHouse() {
+  auctionGrid.innerHTML = "";
+
+  if (!auctionListings.length) {
+    auctionGrid.innerHTML = `<div class="auctionEmpty">No listings available.</div>`;
+    return;
+  }
+
+  auctionListings.forEach(player => {
+    const card = document.createElement("div");
+    card.className = "auctionCard";
+
+    const statsHtml = Object.entries(player.stats).map(([name, value]) => `
+      <div class="statRow">
+        <div class="statName">${name}</div>
+        <div class="statBar">
+          <div class="statFill" style="width:${value}%"></div>
+        </div>
+        <div class="statValue">${value}</div>
+      </div>
+    `).join("");
+
+    const affordable = coins >= player.price;
+
+    card.innerHTML = `
+      <div class="auctionCardName">${player.name}</div>
+      <div class="auctionCardMeta">${player.position} • ${player.archetype}</div>
+
+      <div class="auctionOvrRow">
+        <div class="auctionOvrBadge">OVR ${player.overall}</div>
+        <div class="auctionPrice">${player.price} Coins</div>
+      </div>
+
+      <div class="auctionStats">${statsHtml}</div>
+
+      <button class="buyAuctionBtn" ${affordable ? "" : "disabled"}>
+        ${affordable ? "Buy Player" : "Not Enough Coins"}
+      </button>
+    `;
+
+    card.querySelector(".buyAuctionBtn").addEventListener("click", () => {
+      if (affordable) buyAuctionPlayer(player.id);
+    });
+
+    auctionGrid.appendChild(card);
+  });
+}
+
+function buyAuctionPlayer(listingId) {
+  const listingIndex = auctionListings.findIndex(p => p.id === listingId);
+  if (listingIndex === -1) return;
+
+  const player = auctionListings[listingIndex];
+  if (coins < player.price) {
+    alert("Not enough coins");
+    return;
+  }
+
+  coins -= player.price;
+
+  const ownedPlayer = {
+    ...player,
+    id: `${player.slotType}${nextGeneratedId++}`,
+    role: "Auction Buy",
+    starter: false
+  };
+
+  allPlayers[ownedPlayer.id] = ownedPlayer;
+  auctionListings.splice(listingIndex, 1);
+
+  updateCoinsUI();
+  renderAuctionHouse();
+  renderLineup();
+  renderBenchPlayers();
+  updateTeamOvr();
+  saveGame();
+
+  alert(`${ownedPlayer.name} added to your team`);
+}
+
+function updateAuctionRefreshUI() {
+  const gamesLeft = Math.max(0, AUCTION_REFRESH_GAMES - gamesPlayedSinceAuctionRefresh);
+  if (auctionRefreshGamesLeft) {
+    auctionRefreshGamesLeft.textContent = gamesLeft;
+  }
+}
+
+function refreshAuction() {
+  generateAuctionListings();
+  gamesPlayedSinceAuctionRefresh = 0;
+  renderAuctionHouse();
+  updateAuctionRefreshUI();
+  saveGame();
+}
+
+function recordCompletedGame() {
+  gamesPlayedSinceAuctionRefresh++;
+  updateAuctionRefreshUI();
+  saveGame();
+
+  if (gamesPlayedSinceAuctionRefresh >= AUCTION_REFRESH_GAMES) {
+    refreshAuction();
+    alert("Auction House refreshed after 5 games");
+  }
+}
+
+function renderPull(player) {
+  const statsHtml = Object.entries(player.stats).map(([name, value]) => `
+    <div class="statRow">
+      <div class="statName">${name}</div>
+      <div class="statBar">
+        <div class="statFill" style="width:${value}%"></div>
+      </div>
+      <div class="statValue">${value}</div>
+    </div>
+  `).join("");
+
+  const quicksellValue = getQuicksellValue(player);
+
+  pullCard.innerHTML = `
+    <div class="pullResult">
+      <div class="rarity" style="${rarityStyle(player.rarity)}">${player.rarity.toUpperCase()}</div>
+      <div class="name">${player.name}</div>
+      <div class="meta">${player.position} • ${player.archetype}</div>
+      <div class="ovr">${player.overall}</div>
+      <div class="pullStats">${statsHtml}</div>
+      <div style="margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button class="swapBtn" onclick="showPullOverlay('${player.id}')">View Card</button>
+        <button class="quicksellBtn" onclick="quicksellPulledPlayer('${player.id}')">Quicksell for ${quicksellValue}</button>
+      </div>
+    </div>
+  `;
+}
+
+function showPullOverlay(playerId) {
+  const player = allPlayers[playerId];
+  if (!player) return;
+
+  currentPulledPlayerId = playerId;
+  overlayName.textContent = player.name;
+  overlayMeta.textContent = `${player.position} • ${player.archetype}`;
+  overlayOvr.textContent = player.overall;
+  overlayRarity.textContent = (player.rarity || inferRarityFromOverall(player.overall)).toUpperCase();
+  overlayRarity.setAttribute("style", rarityStyle(player.rarity || inferRarityFromOverall(player.overall)));
+
+  pullOverlayCard.className = `pullOverlayCard rarity-${player.rarity || inferRarityFromOverall(player.overall)}`;
+
+  overlayStats.innerHTML = "";
+  Object.entries(player.stats).forEach(([statName, value]) => {
+    const row = document.createElement("div");
+    row.className = "statRow";
+    row.innerHTML = `
+      <div class="statName">${statName}</div>
+      <div class="statBar">
+        <div class="statFill" style="width:${value}%"></div>
+      </div>
+      <div class="statValue">${value}</div>
+    `;
+    overlayStats.appendChild(row);
+  });
+
+  const quicksellValue = getQuicksellValue(player);
+  overlaySellBtn.textContent = `Quicksell for ${quicksellValue}`;
+  overlaySellBtn.onclick = () => quicksellPulledPlayer(playerId, true);
+
+  pullOverlay.classList.add("active");
+}
+
+function closePullOverlay() {
+  pullOverlay.classList.remove("active");
+  currentPulledPlayerId = null;
+}
+
+function quicksellPulledPlayer(playerId, closeOverlayAfter = false) {
+  const player = allPlayers[playerId];
+  if (!player || player.starter) return;
+
+  const value = getQuicksellValue(player);
+  coins += value;
+  delete allPlayers[playerId];
+
+  updateCoinsUI();
+  renderBenchPlayers();
+  renderLineup();
+  updateTeamOvr();
+  saveGame();
+
+  if (closeOverlayAfter) closePullOverlay();
+  pullCard.innerHTML = `<div class="pullEmpty">Player quicksold for ${value} coins.</div>`;
+}
+
+function openPack(packType) {
+  const prices = {
+    starter: 500,
+    pro: 1200,
+    elite: 2500,
+    ultimate: 5000
+  };
+
+  const cost = prices[packType];
+  if (coins < cost) {
+    alert("Not enough coins");
+    return;
+  }
+
+  coins -= cost;
+  updateCoinsUI();
+
+  const player = createGeneratedPlayer(packType);
+  renderPull(player);
+  renderLineup();
+  renderBenchPlayers();
+  updateTeamOvr();
+  saveGame();
+  showPullOverlay(player.id);
+}
+
+function showPackInfo(packType) {
+  const odds = {
+    starter: [
+      "Common: 78%",
+      "Uncommon: 18%",
+      "Rare: 3.5%",
+      "Epic: 0.45%",
+      "Legendary: 0.049%",
+      "Ultimate: 0.001%"
+    ],
+    pro: [
+      "Common: 50%",
+      "Uncommon: 32%",
+      "Rare: 14%",
+      "Epic: 3.5%",
+      "Legendary: 0.45%",
+      "Ultimate: 0.05%"
+    ],
+    elite: [
+      "Common: 20%",
+      "Uncommon: 33%",
+      "Rare: 30%",
+      "Epic: 13%",
+      "Legendary: 3.7%",
+      "Ultimate: 0.3%"
+    ],
+    ultimate: [
+      "Common: 5%",
+      "Uncommon: 15%",
+      "Rare: 35%",
+      "Epic: 30%",
+      "Legendary: 13%",
+      "Ultimate: 2%"
+    ]
+  };
+
+  alert(`${packType.toUpperCase()} PACK ODDS\n\n${odds[packType].join("\n")}`);
+}
+
+swapBtn.addEventListener("click", () => {
+  if (!selectedSlot) return;
+  const isOpen = swapPanel.style.display === "block";
+  swapPanel.style.display = isOpen ? "none" : "block";
+});
+
+quicksellBtn.addEventListener("click", () => {
+  if (!selectedSlot) return;
+
+  const player = getPlayerBySlot(selectedSlot);
+  if (!player || player.starter || isPlayerInLineup(player.id)) return;
+
+  const value = getQuicksellValue(player);
+  coins += value;
+  delete allPlayers[player.id];
+
+  updateCoinsUI();
+  renderSwapOptions(selectedSlot);
+  renderBenchPlayers();
+  saveGame();
+
+  alert(`${player.name} quicksold for ${value} coins`);
+});
+
+document.querySelectorAll(".playerSpot").forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectPlayer(btn.dataset.slot);
+  });
+});
+
+loadGame();
+
+if (!auctionListings.length) {
+  generateAuctionListings();
+}
+
+renderLineup();
+renderBenchPlayers();
+updateTeamOvr();
+updateCoinsUI();
+renderAuctionHouse();
+updateAuctionRefreshUI();
+saveGame();
+</script>
+
+</body>
+</html>
